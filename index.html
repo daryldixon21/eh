@@ -887,7 +887,733 @@ public class MainActivity extends AppCompatActivity {
     } 
 } 
 
-    </pre>
+#######################################################################################################################################################
+
+Create Flutter application to demonstrate REST API.
+
+Code : 
+Main.dart
+import 'package:flutter/material.dart';
+import 'package:restapi/Remote_services.dart';
+import 'package:restapi/User.dart';
+ 
+void main() {
+  runApp(const MyApp());
+}
+ 
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Flutter Demo',
+      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
+      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+    );
+  }
+}
+ 
+class MyHomePage extends StatefulWidget {
+  const MyHomePage({super.key, required this.title});
+ 
+  final String title;
+ 
+  @override
+  State<MyHomePage> createState() => _MyHomePageState();
+}
+ 
+class _MyHomePageState extends State<MyHomePage> {
+  List<User>? users;
+  var isloaded = false;
+ 
+  @override
+  void initState() {
+    super.initState();
+    getData();
+  }
+ 
+  getData() async {
+    var response = await RemoteServices.getUsers();
+ 
+    if (response != null) {
+      setState(() {
+        users = response;
+        isloaded = true;
+      });
+    }
+  }
+ 
+  @override
+  Widget build(BuildContext context) {
+    // TODO: implement build
+    return Scaffold(
+      appBar: AppBar(title: Text("Rest API Application")),
+      body: Visibility(
+        visible: isloaded,
+        child: ListView.builder(
+          itemCount: users?.length,
+          itemBuilder: (context, index) {
+            return Container(
+              child: Center(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 20,
+                  children: [
+                    Text(
+                      users![index].name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),],),),);},),
+        replacement: const Center(child: CircularProgressIndicator()),
+      ),
+    );
+    return throw UnimplementedError();
+  }
+}
+
+RemoteServices.dart
+// https://mocki.io/v1/ecfade8c-f84b-404b-b357-0e6eec4bc6c9
+// https://mocki.io/
+import 'package:restapi/User.dart';
+import 'package:http/http.dart' as http;
+
+class RemoteServices {
+  static Future<List<User>?> getUsers() async{
+    var client = http.Client();
+    var uri = Uri.parse("https://mocki.io/v1/ecfade8c-f84b-404b-b357-0e6eec4bc6c9");
+
+    var response = await client.get(uri);
+    if(response.statusCode == 200){
+      var json = response.body;
+      return userFromJson(json);
+    }}}
+
+User.dart
+import 'dart:convert';
+// https://json-generator.com/
+// https://app.quicktype.io/
+import 'dart:convert';
+ 
+List<User> userFromJson(String str) => List<User>.from(json.decode(str).map((x) => User.fromJson(x)));
+String userToJson(List<User> data) => json.encode(List<dynamic>.from(data.map((x) => x.toJson())));
+ 
+class User {
+  final int rno;
+  final String name;
+  User({
+    required this.rno,
+    required this.name,
+  }); 
+  factory User.fromJson(Map<String, dynamic> json) => User(
+    rno: json["rno"],
+    name: json["name"],
+  );
+ 
+  Map<String, dynamic> toJson() => {
+    "rno": rno,
+    "name": name,
+  };
+}
+
+#######################################################################################################################################################################################
+
+To create a Flutter application that allows users to fill a registration form including name, gender, languages known, and city, with an option to toggle background color, and display the entered details on a separate result screen
+
+import 'package:flutter/material.dart';
+import 'package:untitled/reciever.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Flutter Demo',
+      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepOrange)),
+      home: const MyHomePage(title: 'Flutter Home Page'),
+    );
+  }
+}
+
+
+class MyHomePage extends StatefulWidget {
+  const MyHomePage({super.key, required this.title});
+  final String title;
+
+  @override
+  State<MyHomePage> createState() => _MyHomePageState();
+}
+
+class _MyHomePageState extends State<MyHomePage> {
+  final TextEditingController name = new TextEditingController();
+  final TextEditingController age = new TextEditingController();
+  int ? result;
+  String ? gender;
+  bool english = false;
+  bool marathi = false;
+  final List<String> cities = ["Mumbai", "Delhi", "Chennai"];
+  String ? selectedCity;
+  bool darkbackground = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(appBar: AppBar(title: Text('This is the title',
+      style: TextStyle(
+          fontSize: 20, fontWeight: FontWeight.bold, color: Colors.red),)),
+        body: Container(
+          width: 500,
+          height: 900,
+          color: darkbackground ? Colors.grey : Colors.white,
+         child:
+
+      Center(child:
+      Column(children: [
+                SwitchListTile(
+                title: Text("Dark Mood"),
+            value: darkbackground,
+            onChanged: (value) => {
+              setState(() {
+                darkbackground = value;
+              }),
+            },
+          ),
+        Text("Welcome All"),
+        SizedBox(height: 30,),
+        Text("RupeshRao"),
+        SizedBox(height: 50,),
+        TextField(controller: name,
+          decoration: InputDecoration(labelText: 'Enter your Name: ',
+              border: OutlineInputBorder()),),
+        SizedBox(height: 10,),
+        TextField(controller: age,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(labelText: 'Age:  ',
+              border: OutlineInputBorder()),),
+        ElevatedButton(
+            onPressed: () {
+              addition();
+            },
+            child: Text("Add")),
+        SizedBox(height: 10,),
+        Text("The Result is ${result}"),
+        SizedBox(height: 10,),
+
+        RadioGroup<String>
+          (groupValue : gender,
+            onChanged:(value) {
+          setState(() {
+          gender = value;
+          });
+        }, child: Column(children: [
+          RadioListTile(title: Text("male"),value: "male"),
+          RadioListTile(title: Text("female"),value: "female")
+        ],)),
+
+        const Text("Select the languages"),
+        CheckboxListTile(title: const Text("English"),value: english, onChanged: ((value) {
+          setState(() {
+            english = true;
+          });
+        })),
+
+        CheckboxListTile(title: const Text("Marathi"),value: marathi, onChanged: ((value) {
+          setState(() {
+            marathi= true;
+          });
+        })),
+
+        DropdownButton<String>(
+            hint: const Text("Choose the location: "),
+            value: selectedCity,
+            items: cities.map((city)=>
+            DropdownMenuItem(value: city,child: Text(city))).toList(), onChanged: (value) {
+            setState(() {
+              selectedCity = value;
+            });
+          }),
+        SizedBox(height: 10,),
+        ElevatedButton(
+            onPressed: () {
+              submitForm();
+            },
+            child: Text("Preview Page: "))
+
+      ],),),),);
+    throw UnimplementedError();
+  }
+
+  void addition() {
+    int num1 = int.tryParse(name.text) ?? 0;
+    int num2 = int.tryParse(age.text) ?? 0;
+    setState(() {
+      result = num1 + num2;
+      print("$result");
+    });
+  }
+
+  void submitForm() {
+    String stdname = name.text;
+    final List<String> languages = [];
+    if(english) languages.add("English");
+    if(marathi) languages.add("Marathi");
+    Navigator.push(context, MaterialPageRoute(builder: (context)=>reciever(
+      sname:stdname, sgender: gender ?? "not selected",
+      langs:languages,
+      scity:selectedCity ?? "None",
+    )));
+  }
+
+
+}
+
+
+
+import 'package:flutter/material.dart';
+class reciever extends StatelessWidget{
+  final String sname;
+  final String sgender;
+  final List<String> langs;
+  final String scity;
+
+  const reciever({super.key, required this.sname, required this.sgender, required this.langs, required this.scity});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("Registration Details"),),
+      body:
+          Column(
+            children: [
+              Text("Name: $sname"),
+              Text("Gender:  $sgender"),
+              Text("Languages selected: ${langs.isEmpty ? "none" : langs.join(", ")}"),
+              Text("Location Selected: $scity")
+            ],
+          )
+
+    );
+    throw UnimplementedError();
+  }
+}
+
+#################################################################################################################################################################################
+
+Create a student database with Student table and perfrom CURD operations  
+
+Code : 
+import 'package:flutter/material.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:sqlfile/database_helper.dart';
+ 
+void main() {
+  runApp(const MyApp());
+}
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'SQFilte',
+      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
+      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+    );
+  }
+}
+class MyHomePage extends StatefulWidget {
+  const MyHomePage({super.key, required this.title});
+  final String title;
+ 
+  @override
+  State<MyHomePage> createState() => _MyHomePageState();
+}
+ 
+class _MyHomePageState extends State<MyHomePage> {
+  final TextEditingController name = new TextEditingController();
+  final TextEditingController id = new TextEditingController();
+ 
+  String result = "";
+  List<Map<String, dynamic>>? list;
+ 
+  @override
+  Widget build(BuildContext context) {
+    // TODO: implement build
+    return Scaffold(
+      appBar: AppBar(title: Text("Student Registration")),
+      body: Center(
+        child: Column(
+          spacing: 20,
+          children: [
+            TextField(
+              controller: name,
+              decoration: InputDecoration(
+                labelText: 'Enter your Name',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            TextField(
+              controller: id,
+              decoration: InputDecoration(
+                labelText: 'Enter your ID',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                String stdname = name.text;
+                print(stdname);
+                int i = await DatabaseHelper.instance.insert({
+                  DatabaseHelper.columnname: stdname,
+                });
+                print("Record Inserted $i");
+              },
+              child: Text("ADD records"),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                // List<Map<String, dynamic>>
+                list = await DatabaseHelper.instance.showAll();
+                setState(() {
+                  result = list!.join("\n");
+                });
+                print(list);
+              },
+              child: Text("View records"),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                String stdname = name.text;
+                int? stdid = int.tryParse(id.text.trim());
+ 
+                if (stdid != null) {
+                  int updateid = await DatabaseHelper.instance.updateData({
+                    DatabaseHelper.columnid: stdid,
+                    DatabaseHelper.columnname: stdname,
+                  });
+ 
+                  print("Record Update $updateid $stdid");
+                  setState(() {
+                    result = list!.join("\n");
+                  });
+                }
+              },
+              child: Text("Updates records"),
+            ),
+ 
+            ElevatedButton(
+              onPressed: () async {
+                int stdid = int.parse(id.text);
+                if (stdid != null) {
+                  int deleteid = await DatabaseHelper.instance.deleteData(
+                    stdid,
+                  );
+                  print("Record Delete $deleteid $stdid");
+                }
+                setState(() {
+                  result = list!.join("\n");
+                });
+              },
+              child: Text("Remove records"),
+            ),
+ 
+            ElevatedButton(
+              onPressed: () async {
+                await DatabaseHelper.instance.deleteMyDatabase();
+                setState(() {
+                  result = "Database file deleted.";
+                });
+              },
+              child: const Text("DELETE WHOLE DATABASE"),
+            ),
+ 
+            Text(result),
+          ],
+        ),
+      ),
+    );
+    throw UnimplementedError();
+  }
+}
+Database_helper.dart
+import 'dart:async';
+import 'dart:io';
+ 
+import 'package:sqflite/sqflite.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart';
+import 'package:sqlfile/main.dart';
+ 
+class DatabaseHelper {
+  static final String _dbname = "student.db";
+  static final int _dbVersion = 1;
+  static final String _tableName = "Student";
+ 
+  static final String columnid = "_id";
+  static final String columnname = "name";
+ 
+  DatabaseHelper._privateConstructor();
+  static final DatabaseHelper instance = DatabaseHelper._privateConstructor();
+ 
+  static Database? _database;
+ 
+  Future<Database?> get database async {
+    if (_database != null) return _database!;
+    _database = await _initiateDatabase();
+    return _database;
+  }
+ 
+  _initiateDatabase() async {
+    Directory directory = await getApplicationDocumentsDirectory();
+    String path = join(directory.path, _dbname);
+ 
+    return await openDatabase(path, version: _dbVersion, onCreate: _onCreate);
+  }
+ 
+  FutureOr<void> _onCreate(Database db, int version) async {
+    // if (!db.isOpen) return Null;
+    await db.execute('''
+                  CREATE TABLE $_tableName(
+                  $columnid INTEGER PRIMARY KEY AUTOINCREMENT,
+                  $columnname TEXT NOT NULL)
+                  
+                  ''');
+  }
+ 
+  Future<int> insert(Map<String, dynamic> row) async {
+    Database? db = await instance.database;
+    return await db!.insert(_tableName, row);
+  }
+ 
+  Future<List<Map<String, dynamic>>> showAll() async {
+    Database? db = await instance.database;
+    return await db!.query(_tableName);
+  }
+ 
+  Future<int> updateData(Map<String, dynamic> row) async {
+    Database? db = await instance.database;
+    int id = row[columnid];
+    print(id);
+    return await db!.update(
+      _tableName,
+      row,
+      where: '$columnid = ?',
+      whereArgs: [id],
+    );
+  }
+ 
+  Future<int> deleteData(int id) async {
+    Database? db = await instance.database;
+    return await db!.delete(
+      _tableName,
+      where: '$columnid = ?',
+      whereArgs: [id],
+    );
+  }
+ 
+  Future<void> deleteMyDatabase() async {
+    Directory directory = await getApplicationDocumentsDirectory();
+    String path = join(directory.path, _dbname);
+    if (_database != null) {
+      await _database!.close();
+      _database = null;
+    }
+    await deleteDatabase(path);
+    print("Database completely deleted from storage.");
+  }}
+Yaml File
+cupertino_icons: ^1.0.8
+sqflite:
+path_provider:
+path:
+
+####################################################################################################################################################
+
+) Create Flutter application to demonstrate BMI calculator
+
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const BMICalculatorApp());
+}
+
+class BMICalculatorApp extends StatelessWidget {
+  const BMICalculatorApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'BMI Calculator',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+        useMaterial3: true,
+      ),
+      home: const BMICalculatorScreen(),
+    );
+  }
+}
+
+class BMICalculatorScreen extends StatefulWidget {
+  const BMICalculatorScreen({super.key});
+
+  @override
+  State<BMICalculatorScreen> createState() => _BMICalculatorScreenState();
+}
+
+class _BMICalculatorScreenState extends State<BMICalculatorScreen> {
+  // Controllers to track user input
+  final TextEditingController _heightController = TextEditingController();
+  final TextEditingController _weightController = TextEditingController();
+
+  double? _bmiResult;
+  String _bmiCategory = "";
+  Color _resultColor = Colors.black;
+
+  // Logic to calculate BMI and determine interpretation categories
+  void _calculateBMI() {
+    final double? heightCm = double.tryParse(_heightController.text);
+    final double? weightKg = double.tryParse(_weightController.text);
+
+    if (heightCm == null || weightKg == null || heightCm <= 0 || weightKg <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter valid numeric parameters')),
+      );
+      return;
+    }
+
+    // Convert height from centimeters to meters
+    final double heightMeters = heightCm / 100;
+
+    // Core formula: BMI = weight (kg) / height^2 (m^2)
+    final double bmi = weightKg / (heightMeters * heightMeters);
+
+    setState(() {
+      _bmiResult = bmi;
+
+      // Determine text classifications based on health ranges
+      if (_bmiResult! < 18.5) {
+        _bmiCategory = "Underweight";
+        _resultColor = Colors.blue;
+      } else if (_bmiResult! >= 18.5 && _bmiResult! < 25) {
+        _bmiCategory = "Normal Weight";
+        _resultColor = Colors.green;
+      } else if (_bmiResult! >= 25 && _bmiResult! < 30) {
+        _bmiCategory = "Overweight";
+        _resultColor = Colors.orange;
+      } else {
+        _bmiCategory = "Obese";
+        _resultColor = Colors.red;
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _heightController.dispose();
+    _weightController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('BMI Calculator', style: TextStyle(color: Colors.white)),
+        backgroundColor: Colors.teal,
+        centerTitle: true,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text("RupeshRao ", style: TextStyle(fontSize: 25, color: Colors.black),),
+              const SizedBox(height: 20),
+              // Height Input Field
+              TextField(
+                controller: _heightController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Height (cm)',
+                  hintText: 'e.g. 175',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.height),
+                ),
+              ),
+              const SizedBox(height: 20),
+              // Weight Input Field
+              TextField(
+                controller: _weightController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Weight (kg)',
+                  hintText: 'e.g. 70',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.scale),
+                ),
+              ),
+              const SizedBox(height: 30),
+              // Submission Button
+              ElevatedButton(
+                onPressed: _calculateBMI,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.teal,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                ),
+                child: const Text('Calculate BMI', style: TextStyle(fontSize: 18)),
+              ),
+              const SizedBox(height: 40),
+              // Results Display Area
+              if (_bmiResult != null) ...[
+                Card(
+                  elevation: 4,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(20.0),
+                    child: Column(
+                      children: [
+                        const Text(
+                          'Your BMI Result',
+                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          _bmiResult!.toStringAsFixed(1),
+                          style: TextStyle(
+                            fontSize: 48,
+                            fontWeight: FontWeight.bold,
+                            color: _resultColor,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          _bmiCategory,
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w600,
+                            color: _resultColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+</pre>
 </body>
 
 </html>
